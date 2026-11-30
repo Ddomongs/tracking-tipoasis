@@ -12,7 +12,8 @@ export type CodeGuideKey = Extract<
   DataGuideKey, "customsArrived" | "customsWaiting" | "customsCleared" | "handedToCarrier" | "pickedUp" | "inTransit" | "delivered"
 >;
 
-const PICKUP_PATTERN = /(집화|집하|상품\s*인수)/;
+/** A carrier status that means the driver already has the parcel (집화처리, 집하완료, 상품인수). */
+export const PICKUP_PATTERN = /(집화|집하|상품\s*인수)/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The state the status code alone implies (ignores pending/stale/carrier problems). */

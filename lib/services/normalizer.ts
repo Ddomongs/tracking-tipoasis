@@ -1,5 +1,6 @@
 import { calendar as siteCalendar } from "@/config/site.config";
 import type { CalendarConfig } from "@/lib/config/types";
+import { PICKUP_PATTERN } from "@/lib/tracking/derive/keys";
 import { countedDaysAfter, isCarrierDeliveryDay } from "@/lib/tracking/delivery-days";
 import { calendarDaysBetween, isBusinessDay, kstDateKey, type KstDateKey } from "@/lib/tracking/time";
 import type {
@@ -109,7 +110,8 @@ const estimateDeliveryDate = (
   currentStatusCode: StatusCode,
   customsEstimate: string | undefined,
   now: Date,
-  deliveryDay: (key: KstDateKey) => boolean
+  deliveryDay: (key: KstDateKey) => boolean,
+  pickedUp: boolean
 ): string | undefined => {
   const latestDelivery = getLastDatetime(deliveryEvents);
   const latestCustoms = getLastDatetime(customsEvents);
@@ -128,7 +130,8 @@ const estimateDeliveryDate = (
   }
 
   if (currentStatusCode === 5) {
-    return adjustPastEstimate(addCountedDaysIso(reference, 2, deliveryDay), now).date;
+    // Picked up by the driver: delivered on the next delivery day (11월 30일 요청). Only handed over: one more day.
+    return adjustPastEstimate(addCountedDaysIso(reference, pickedUp ? 1 : 2, deliveryDay), now).date;
   }
 
   // Customs waiting or cleared: parcels reach the customer 1–2 delivery days after clearance; the estimate takes the
@@ -303,8 +306,14 @@ export const normalizeTrackingData = (params: {
   const estimatedDeliveryDate =
     isPendingDomestic || estimateStale
       ? undefined
-      : estimateDeliveryDate(deliveryEvents, customsEvents, currentStatusCode, customsEstimate.date, now, (key) =>
-          isCarrierDeliveryDay(key, calendar, deliveryLookup.carrierCode)
+      : estimateDeliveryDate(
+          deliveryEvents,
+          customsEvents,
+          currentStatusCode,
+          customsEstimate.date,
+          now,
+          (key) => isCarrierDeliveryDay(key, calendar, deliveryLookup.carrierCode),
+          PICKUP_PATTERN.test(currentStatus)
         );
   const estimatedCustomsClearanceDate = customsEstimate.date;
 

@@ -13,7 +13,8 @@ const HOME_FAIL_BYTES = 175 * KB;
 const HOME_WARN_BYTES = 145 * KB;
 const APP_MAX_BYTES = 25 * KB;
 const RESULT_CHUNK_MAX_BYTES = 30 * KB;
-const DEEP_LINK_MAX_BYTES = 195 * KB;
+// 195 → 196 KB (11월 30일): the result already sat 7 B under 195 KB; the 집하 완료 stamp and the 내일 도착 label need ~0.2 KB.
+const DEEP_LINK_MAX_BYTES = 196 * KB;
 const INPUT_LABEL = "조회번호 (HBL 또는 운송장)";
 /** Text that only lazy code contains: zod (response parsing, loaded by fetchTrack) and the result view (data-primary-end). */
 const LAZY_ONLY_SIGNATURES: readonly string[] = ["ZodError", "data-primary-end"];
@@ -138,7 +139,7 @@ test.describe("JS budgets (S07)", () => {
     expect(bytes).toBeLessThanOrEqual(RESULT_CHUNK_MAX_BYTES);
   });
 
-  test("'/{번호}' loads at most 195 KB of JavaScript through a settled result", async ({ page, request }) => {
+  test("'/{번호}' loads at most 196 KB of JavaScript through a settled result", async ({ page, request }) => {
     await blockOtherHosts(page);
     const scripts = recordScripts(page);
     const data = trackData("inTransit");
@@ -150,7 +151,7 @@ test.describe("JS budgets (S07)", () => {
     const paths = new Set<string>([...initial.map((item) => item.path), ...scripts()]);
     const loaded = await Promise.all([...paths].map((item) => measure(request, item)));
     const bytes = total(loaded);
-    console.info(`[js-budget] '/{번호}' through the result: ${bytes} B = ${kb(bytes)} in ${loaded.length} files (max 195 KB)`);
+    console.info(`[js-budget] '/{번호}' through the result: ${bytes} B = ${kb(bytes)} in ${loaded.length} files (max 196 KB)`);
     expect(bytes).toBeLessThanOrEqual(DEEP_LINK_MAX_BYTES);
   });
 });

@@ -7,7 +7,7 @@ import type { ResultCopyConfig, SiteConfig } from "@/lib/config/types";
 
 /** Slots each resultCopy field must contain — no more, no fewer. */
 export const RESULT_COPY_SLOTS = {
-  etaLabel: [], etaTodayLabel: [], etaOverdueLabel: [], etaDeliveredLabel: [],
+  etaLabel: [], etaTodayLabel: [], etaTomorrowLabel: [], etaOverdueLabel: [], etaDeliveredLabel: [],
   etaPendingText: [], etaWithheldText: [], etaUnknownText: [],
   customsEstimateCaption: ["date"], customsDoneCaption: ["date"],
   overdueChip: [], overdueSentence: [],

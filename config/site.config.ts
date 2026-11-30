@@ -360,7 +360,7 @@ export const help = [
   {
     id: "handoff", summary: "택배사로 넘어가는 데 걸리는 시간",
     body: ["통관이 끝나면 보통 0~1영업일 안에 택배사로 넘어가요.", "택배사로 넘어가면 운송장 문자가 와요."],
-    showIn: ["customsCleared", "handedToCarrier", "pickedUp"], openIn: []
+    showIn: ["customsCleared", "handedToCarrier"], openIn: []
   },
   {
     id: "absence", summary: "부재·주소 변경",
@@ -446,6 +446,7 @@ export const style = { followSystemDark: true } satisfies StyleConfig;
 export const resultCopy = {
   etaLabel: "도착 예상",
   etaTodayLabel: "오늘 예상",
+  etaTomorrowLabel: "내일 도착 예정",
   etaOverdueLabel: "예상했던 날짜",
   etaDeliveredLabel: "배송 완료일",
   etaPendingText: "정보 등록 후 안내",

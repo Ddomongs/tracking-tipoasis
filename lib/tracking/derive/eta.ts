@@ -10,7 +10,8 @@ import type { CustomsEstimateView, EtaDate, EtaView } from "@/lib/tracking/types
 import type { TrackResponseData } from "@/lib/types";
 
 const CUSTOMS_ESTIMATE_KEYS: ReadonlySet<DataGuideKey> = new Set<DataGuideKey>(["customsArrived", "customsWaiting"]);
-const CUSTOMS_DONE_KEYS: ReadonlySet<DataGuideKey> = new Set<DataGuideKey>(["customsCleared", "handedToCarrier", "pickedUp"]);
+// Once the driver picked the parcel up, customs is old news (11월 30일 요청): no customs line for pickedUp.
+const CUSTOMS_DONE_KEYS: ReadonlySet<DataGuideKey> = new Set<DataGuideKey>(["customsCleared", "handedToCarrier"]);
 
 export interface EtaInput {
   readonly data: TrackResponseData;
@@ -62,7 +63,7 @@ function estimateEta(input: EtaInput): EtaView {
     return { kind: "holidayAffected", label: copy.etaLabel, date, dday, badge: holiday.badge, holidayName: holiday.name, caption };
   }
   if (dday === 0) return { kind: "today", label: copy.etaTodayLabel, date, caption };
-  return { kind: "date", label: copy.etaLabel, date, dday, caption };
+  return { kind: "date", label: dday === 1 ? copy.etaTomorrowLabel : copy.etaLabel, date, dday, caption };
 }
 
 export function etaFor(input: EtaInput): EtaView {

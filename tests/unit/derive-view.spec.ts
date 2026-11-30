@@ -681,13 +681,22 @@ test.describe("GAP3-06: 12 state variants and the 5 API error codes show 0 contr
 });
 
 test("a cleared shipment without customs events (a domestic lookup) still shows the clearance date from the estimate", () => {
-  const data: TrackResponseData = { ...pickedUpData(), customs: { events: [] } };
+  // Handed to the carrier but not picked up yet (picked-up results drop the customs line, 11월 30일 요청).
+  const data: TrackResponseData = { ...pickedUpData(), currentStatus: "택배사 인계", customs: { events: [] } };
   const view = deriveTrackingView(success(data), PICKUP_NOW, CONFIG);
+  expect(view.guideKey).toBe("handedToCarrier");
   const estimate = data.estimatedCustomsClearanceDate;
   if (estimate === undefined) throw new Error("fixture has no customs estimate");
   const expected = CONFIG.resultCopy.customsDoneCaption.replace("{date}", formatKstDate(new Date(estimate)));
   expect(view.eta.kind === "date" || view.eta.kind === "today" || view.eta.kind === "holidayAffected").toBe(true);
   expect("caption" in view.eta ? view.eta.caption : null).toBe(expected);
+});
+
+test("picked up: no customs line under the arrival date and no handoff help (11월 30일 요청)", () => {
+  const view = deriveTrackingView(success(pickedUpData()), PICKUP_NOW, CONFIG);
+  expect(view.guideKey).toBe("pickedUp");
+  expect("caption" in view.eta ? view.eta.caption : null).toBeNull();
+  expect(view.help.map((item) => item.id)).not.toContain("handoff");
 });
 
 test.describe("phone contacts (10월 2일 요청)", () => {

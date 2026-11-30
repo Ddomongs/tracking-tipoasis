@@ -123,6 +123,21 @@ test.describe("arrival estimate days (10월 4일 요청)", () => {
     expect(hanjin.estimatedDeliveryDate).toBe("2026-10-19T00:00:00.000Z"); // Sat, Mon
   });
 
+  test("picked up by the driver: the next delivery day; only handed over: one more (11월 30일 요청)", () => {
+    const now = new Date("2026-11-30T19:00:00+09:00");
+    const handover = (status: string) => ({ status, statusCode: 5 as const, datetime: "2026-11-30T10:58:57+09:00" });
+    const pickedUp = normalizeTrackingData({
+      trackingNumber: FAKE.domestic, type: "DOMESTIC", customsEvents: [cleared("2026-11-30T10:57:17+09:00")],
+      deliveryLookup: { ...carrier("CJ"), events: [handover("집화처리")] }, now
+    });
+    expect(pickedUp.estimatedDeliveryDate).toBe("2026-12-01T01:58:57.000Z"); // Tue 12/1
+    const handedOver = normalizeTrackingData({
+      trackingNumber: FAKE.domestic, type: "DOMESTIC", customsEvents: [cleared("2026-11-30T10:57:17+09:00")],
+      deliveryLookup: { ...carrier("CJ"), events: [handover("택배사 인계")] }, now
+    });
+    expect(handedOver.estimatedDeliveryDate).toBe("2026-12-02T01:58:57.000Z");
+  });
+
   test("CJ rests on 추석 but delivers on other holidays", () => {
     const now = new Date("2026-10-08T12:00:00+09:00");
     // Cleared Thu 10/8: 한글날 Fri 10/9 counts for CJ only.

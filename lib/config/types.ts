@@ -159,6 +159,7 @@ export interface StyleConfig { readonly followSystemDark: boolean } // default t
 export interface ResultCopyConfig {
   readonly etaLabel: string;               // '도착 예상'
   readonly etaTodayLabel: string;          // '오늘 예상'
+  readonly etaTomorrowLabel: string;       // '내일 도착 예정'
   readonly etaOverdueLabel: string;        // '예상했던 날짜'
   readonly etaDeliveredLabel: string;      // '배송 완료일'
   readonly etaPendingText: string;         // '정보 등록 후 안내'

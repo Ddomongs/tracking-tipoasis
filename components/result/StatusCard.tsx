@@ -3,6 +3,7 @@ import { JourneySpine } from "@/components/primitives/JourneySpine";
 import { NoticeBanner } from "@/components/primitives/NoticeBanner";
 import { StatusChip } from "@/components/primitives/StatusChip";
 import type { TrackingViewModel } from "@/lib/tracking/types";
+import { PickupStamp } from "./PickupStamp";
 
 export interface StatusCardProps {
   readonly view: TrackingViewModel;
@@ -47,6 +48,9 @@ export function StatusCard({ view, titleId, headingRef, children }: StatusCardPr
             )}
           </div>
         </div>
+        {view.guideKey === "pickedUp" && !view.overdue && view.lastEvent !== null ? (
+          <PickupStamp carrier={view.carrier.name ?? "택배사"} lastEvent={view.lastEvent} />
+        ) : null}
         <JourneySpine spine={view.spine} />
         {view.notice === null ? null : <NoticeBanner notice={view.notice} variant="inline" />}
         <EtaDisplay eta={view.eta} />
