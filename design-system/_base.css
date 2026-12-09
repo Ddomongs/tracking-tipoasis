@@ -321,21 +321,59 @@
   line-height: 20px;
   font-weight: 700;
 }
-/* 12월 9일 요청: '확률 70%' as a filled chip right after the label ('내일 도착 예정 [확률 70%]'), the next day in small print. */
+/* 12월 9일 요청: label left, '확률 70%' right, and under them a road the truck drives along to that share.
+ * The small line under the big date is the next-likely day. */
 [data-slot="eta"] [data-eta-label] {
   display: flex;
+  align-self: stretch;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 [data-slot="eta"] [data-eta-odds] {
-  padding: 0 8px;
-  background-color: var(--field-fg, var(--tt-ink));
-  color: var(--field-bg, var(--tt-surface));
   font-size: var(--tt-text-sm);
-  line-height: 18px; /* the label row's height, so the chip adds none (status field budget 300 px) */
+  line-height: 18px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+[data-slot="eta"] [data-eta-gauge] {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  height: 6px;
+  margin: 10px 14px 2px 0;
+  border-radius: 3px;
+  background-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+[data-slot="eta"] [data-eta-gauge-fill] {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: currentColor;
+  animation: tt-gauge 1100ms cubic-bezier(0.3, 0, 0.1, 1) 200ms both;
+}
+[data-slot="eta"] [data-eta-gauge-fill]::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -14px;
+  width: 26px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: url("/art/truck.svg") center / contain no-repeat;
+  mask: url("/art/truck.svg") center / contain no-repeat;
+}
+@keyframes tt-gauge {
+  from { width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="eta"] [data-eta-gauge-fill] { animation: none; }
+}
+@media (forced-colors: active) {
+  [data-slot="eta"] [data-eta-gauge] { border: 1px solid CanvasText; }
+  [data-slot="eta"] [data-eta-gauge-fill] { forced-color-adjust: none; background-color: CanvasText; }
 }
 [data-slot="eta"] [data-eta-next] {
   margin: 0;

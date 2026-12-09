@@ -124,6 +124,12 @@ export function EtaDisplay({ eta }: { readonly eta: EtaView }): React.JSX.Elemen
         {eta.label}
         {"odds" in eta && eta.odds !== undefined ? <span data-eta-odds="true">확률 {eta.odds.percent}%</span> : null}
       </p>
+      {"odds" in eta && eta.odds !== undefined ? (
+        // 12월 9일 요청: the share as a road the truck drives along (it drives in once; still with reduced motion).
+        <span data-eta-gauge="true" aria-hidden="true">
+          <span data-eta-gauge-fill="true" style={{ width: `${eta.odds.percent}%` }} />
+        </span>
+      ) : null}
       <EtaBody eta={eta} />
     </div>
   );

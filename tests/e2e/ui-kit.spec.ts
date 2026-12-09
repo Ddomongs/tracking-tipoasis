@@ -255,9 +255,10 @@ test.describe("ToneIcon, StatusChip and the status-head field", () => {
           textFg: text?.color
         };
       });
-      expect(colors.fieldBg, tone).not.toBe("rgba(0, 0, 0, 0)");
-      expect(colors.chipBg, tone).toBe(colors.fieldFg);
-      expect(colors.chipFg, tone).toBe(colors.fieldBg);
+      // 12월 9일 개편 (signal): a white card with dark text; the chip is filled with the stage color, white text.
+      expect(colors.fieldBg, tone).toBe("rgb(255, 255, 255)");
+      expect(colors.chipBg, tone).not.toBe(colors.fieldBg);
+      expect(colors.chipFg, tone).toBe("rgb(255, 255, 255)");
       expect(colors.secondaryBorder, tone).toBe(colors.fieldFg);
       expect(colors.secondaryFg, tone).toBe(colors.fieldFg);
       expect(colors.secondaryBg, tone).toBe("rgba(0, 0, 0, 0)");
@@ -409,9 +410,10 @@ test.describe("JourneySpine", () => {
         todoWidth: bar("domestic")?.borderTopWidth
       };
     });
-    expect(colors.done).toBe(colors.fieldFg);
-    expect(colors.current).toBe(colors.fieldFg);
-    expect(colors.todoBorder).toBe(colors.fieldFg);
+    // 12월 9일 개편 (signal): passed and current bars share the stage color; the rest is a light outline.
+    expect(colors.done).toBe(colors.current);
+    expect(colors.done).not.toBe(colors.fieldFg);
+    expect(colors.todoBorder).not.toBe(colors.done);
     expect(colors.todoWidth).toBe("2px");
   });
 
@@ -549,8 +551,9 @@ test.describe("EtaDisplay", () => {
         chipFg: chip ? getComputedStyle(chip).color : null
       };
     });
-    expect(dday.chipBg).toBe(dday.fieldFg);
-    expect(dday.chipFg).toBe(dday.fieldBg);
+    // 12월 9일 개편 (signal): the D-n chip is filled with the stage color, white text.
+    expect(dday.chipBg).not.toBe(dday.fieldBg);
+    expect(dday.chipFg).toBe("rgb(255, 255, 255)");
     const badge = await page.locator('[data-demo="field-eta-holiday"]').evaluate((field) => {
       const element = field.querySelector("[data-eta-badge]");
       return {
@@ -718,7 +721,10 @@ test.describe("TalkLink and AffiliateLinkGroup", () => {
       .locator('main[data-ui-kit] [data-slot="status-head"]')
       .evaluateAll((fields) => fields.flatMap((field) => Array.from(field.querySelectorAll("*"), (element) => getComputedStyle(element).color)));
     expect(fieldColors.length).toBeGreaterThan(0);
-    expect(fieldColors).not.toContain(muted);
+    // 12월 9일 개편: the signal field is white, so muted secondary lines are allowed there (contrast is checked by the
+    // 4.5:1 gallery test); a colored field still never uses muted.
+    const coloredField = await page.locator('main[data-ui-kit] [data-slot="status-head"]').first().evaluate((field) => getComputedStyle(field).backgroundColor !== "rgb(255, 255, 255)");
+    if (coloredField) expect(fieldColors).not.toContain(muted);
     const result = await page.locator('[data-demo="field-links"]').evaluate((field) => ({
       fieldFg: getComputedStyle(field).color,
       links: Array.from(field.querySelectorAll('a[data-variant="text"], a[data-variant="secondary"]'), (anchor) => getComputedStyle(anchor).color),

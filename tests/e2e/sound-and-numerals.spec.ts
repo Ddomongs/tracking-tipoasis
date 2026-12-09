@@ -38,7 +38,7 @@ test("a lookup with sound on plays one cue through Web Audio", async ({ page }) 
   await expect.poll(() => page.evaluate(() => (window as unknown as { __ttStarted: number[] }).__ttStarted.length)).toBeGreaterThan(0);
 });
 
-/** 10월 4일 요청 ②: 도착 예상일의 숫자는 큰 세리프(TT Numerals), 월·일은 작은 고딕. */
+/** 10월 4일 요청 ②, 12월 9일 개편: 도착 예상일의 숫자는 굵은 고딕으로 크게, 월·일은 작게(기본 화면). */
 test("the arrival date digits use the numeral face and are larger than the Korean words", async ({ page }) => {
   await page.clock.setFixedTime(FIXTURE_NOW);
   await mockTrack(page, trackData("customsWaiting"));
@@ -54,6 +54,6 @@ test("the arrival date digits use the numeral face and are larger than the Korea
       words: visual ? Number.parseFloat(getComputedStyle(visual).fontSize) : 0
     };
   });
-  expect(sizes.family).toContain("TT Numerals");
+  expect(sizes.family).not.toContain("TT Numerals");
   expect(sizes.digit).toBeGreaterThan(sizes.words * 1.6);
 });

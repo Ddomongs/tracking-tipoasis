@@ -298,3 +298,47 @@ html {
 [data-site-hero] [data-sound-toggle] svg { width: 18px; height: 18px; }
 [data-site-hero] [data-sound-toggle]:hover { background-color: #3A55DA; }
 [data-site-hero] [data-sound-toggle][aria-pressed="true"] { background-color: #FFFFFF; color: #2340D0; }
+
+/*
+ * 결과 상태 칸 개편(12월 9일 요청: 파란 면이 너무 무겁고 눈에 안 들어온다) — 기본(signal) 화면만.
+ * 흰 카드 위에 진한 글씨, 단계 색은 하나만: 위쪽 띠·칩·진행 막대·확률 길·D-day가 같은 색입니다.
+ * 통관 중 파랑, 통관 완료·집하·도착 초록, 확인 필요 주황, 문제 빨강. 위쪽은 그 색이 옅게 번집니다.
+ * 상태 칸 높이 예산(300 px)을 지키려고 간격을 조금 줄였습니다.
+ */
+:root[data-style="signal"] [data-slot="status-head"][data-tone] {
+  --field-bg: var(--tt-surface);
+  --field-fg: var(--tt-ink);
+  --tone: var(--tt-ink);
+  --tone-wash: var(--tt-ground);
+  gap: 12px;
+  padding: 14px var(--tt-gutter) 16px;
+  border-top: 6px solid var(--tone);
+  background-color: var(--tt-surface);
+  background-image: linear-gradient(180deg, var(--tone-wash) 0, var(--tt-surface) 150px);
+}
+:root[data-style="signal"] [data-slot="status-head"][data-tone="progress"] { --tone: var(--tt-tone-progress-ink); --tone-wash: #E6EBFF; }
+:root[data-style="signal"] [data-slot="status-head"][data-tone="waiting"] { --tone: var(--tt-tone-waiting-ink); --tone-wash: #F1F0EA; }
+:root[data-style="signal"] [data-slot="status-head"][data-tone="attention"] { --tone: var(--tt-tone-attention-ink); --tone-wash: #FFF3C9; }
+:root[data-style="signal"] [data-slot="status-head"][data-tone="problem"] { --tone: var(--tt-tone-problem-ink); --tone-wash: #FDE6E3; }
+:root[data-style="signal"] [data-slot="status-head"][data-tone="done"] { --tone: var(--tt-tone-done-ink); --tone-wash: #DFF3E7; }
+:root[data-style="signal"] [data-slot="status-head"] [data-status-chip] { --chip-bg: var(--tone); --chip-fg: #FFFFFF; min-height: 24px; line-height: 18px; border-radius: 12px; }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="journey"] { --journey-fill: var(--tone); --journey-todo: var(--tt-rule); --journey-on-fill: #FFFFFF; }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="journey"] [data-spine-part="bar"] { border-radius: 4px; }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="journey"] [data-station-state="current"] [data-spine-part="icon"],
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="journey"] [data-station-state="done"] [data-spine-part="icon"] { color: var(--tone); }
+/* 제목은 화면이 옮겨 준 초점(읽기 시작점)일 뿐 누르는 곳이 아니라서 테두리를 그리지 않습니다. */
+[data-slot="status-head"] h2[tabindex="-1"]:focus { outline: none; }
+:root[data-style="signal"] [data-slot="status-head"] h2 { color: var(--tt-ink); }
+/* 도착 예상: 날짜는 굵은 고딕(장식 세리프 대신 한눈에 읽히는 숫자), 확률·길·D-day는 단계 색. */
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] { color: var(--tt-ink); }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-digit],
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-dday] { font-family: var(--tt-font-display); }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"]:not([data-eta-kind="overdue"]) [data-eta-visual] { line-height: 40px; }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"]:not([data-eta-kind="overdue"]) [data-eta-digit] { font-size: 52px; letter-spacing: -0.04em; }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-dday] { min-height: 26px; border-radius: 13px; background-color: var(--tone); color: #FFFFFF; }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-odds],
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-gauge] { color: var(--tone); }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-odds] { font-size: var(--tt-text-md); }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-next],
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-caption] { color: var(--tt-muted); }
+:root[data-style="signal"] [data-slot="status-head"] [data-slot="eta"] [data-eta-label] { font-size: var(--tt-text-sm); }
