@@ -1,4 +1,4 @@
-import type { EtaDate, EtaView } from "@/lib/tracking/types";
+import type { EtaDate, EtaOdds, EtaView } from "@/lib/tracking/types";
 
 const DDAY_PREFIX = "D-";
 
@@ -41,6 +41,15 @@ function DateValue({ date, dday }: { readonly date: EtaDate; readonly dday: numb
   );
 }
 
+/**
+ * 12월 9일 요청: one small line under the big date — the next most likely day when there is one (the customs date
+ * would only crowd it; the customs card says it), otherwise the usual caption.
+ */
+function NextOrCaption({ odds, caption }: { readonly odds?: EtaOdds; readonly caption: string | null }): React.JSX.Element | null {
+  if (odds?.next == null) return <Caption text={caption} />;
+  return <p data-eta-next="true">늦으면 {odds.next.date.label} · 확률 {odds.next.percent}%</p>;
+}
+
 function CalendarIcon(): React.JSX.Element {
   return (
     <svg
@@ -74,14 +83,14 @@ function EtaBody({ eta }: { readonly eta: ShownEta }): React.JSX.Element {
       return (
         <>
           <DateValue date={eta.date} dday={eta.dday} />
-          <Caption text={eta.caption} />
+          <NextOrCaption odds={eta.odds} caption={eta.caption} />
         </>
       );
     case "today":
       return (
         <>
           <DateValue date={eta.date} dday={null} />
-          <Caption text={eta.caption} />
+          <NextOrCaption odds={eta.odds} caption={eta.caption} />
         </>
       );
     case "holidayAffected":
@@ -89,11 +98,11 @@ function EtaBody({ eta }: { readonly eta: ShownEta }): React.JSX.Element {
       return (
         <>
           <DateValue date={eta.date} dday={eta.dday > 0 ? eta.dday : null} />
+          <NextOrCaption odds={eta.odds} caption={eta.caption} />
           <span data-eta-badge="true">
             <CalendarIcon />
             {eta.badge}
           </span>
-          <Caption text={eta.caption} />
         </>
       );
     case "overdue":
@@ -111,7 +120,10 @@ export function EtaDisplay({ eta }: { readonly eta: EtaView }): React.JSX.Elemen
   if (eta.kind === "none") return null;
   return (
     <div data-slot="eta" data-eta-kind={eta.kind}>
-      <p data-eta-label="true">{eta.label}</p>
+      <p data-eta-label="true">
+        {eta.label}
+        {"odds" in eta && eta.odds !== undefined ? <span data-eta-odds="true">확률 {eta.odds.percent}%</span> : null}
+      </p>
       <EtaBody eta={eta} />
     </div>
   );

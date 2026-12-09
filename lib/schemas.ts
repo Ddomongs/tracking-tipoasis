@@ -38,6 +38,7 @@ export const TrackResponseDataSchema = z.object({
   estimatedCustomsClearanceLatest: z.string().datetime({ offset: true }).optional(),
   productName: z.string().max(80).optional(),
   estimatedDeliveryDate: z.string().optional(),
+  estimatedDeliveryLatest: z.string().optional(),
   estimateStale: z.boolean().optional(),
   customs: z.object({
     events: z.array(TrackingEventSchema),

@@ -104,7 +104,18 @@ const adjustPastEstimate = (isoText: string | undefined, now: Date): EstimatedDa
   return { date: getKoreaTodayIso(now), adjusted: true };
 };
 
-const estimateDeliveryDate = (
+interface DeliveryWindow {
+  /** The most likely arrival day (the one shown large). */
+  readonly date?: string;
+  /** One delivery day later: the next most likely day (12월 9일 요청: '확률 20%' in small print). */
+  readonly latest?: string;
+}
+
+/**
+ * Arrival: the next delivery day after the latest step (12월 9일 요청: cleared today → mostly tomorrow), and one more
+ * delivery day as the second-likeliest. A parcel handed to the carrier but not yet picked up starts a day later.
+ */
+const estimateDeliveryWindow = (
   deliveryEvents: TrackingEvent[],
   customsEvents: TrackingEvent[],
   currentStatusCode: StatusCode,
@@ -112,31 +123,15 @@ const estimateDeliveryDate = (
   now: Date,
   deliveryDay: (key: KstDateKey) => boolean,
   pickedUp: boolean
-): string | undefined => {
+): DeliveryWindow => {
   const latestDelivery = getLastDatetime(deliveryEvents);
-  const latestCustoms = getLastDatetime(customsEvents);
-  const reference = latestDelivery || customsEstimate || latestCustoms;
-
-  if (!reference) {
-    return undefined;
-  }
-
-  if (currentStatusCode === 7) {
-    return latestDelivery || reference;
-  }
-
-  if (currentStatusCode === 6) {
-    return adjustPastEstimate(addCountedDaysIso(reference, 1, deliveryDay), now).date;
-  }
-
-  if (currentStatusCode === 5) {
-    // Picked up by the driver: delivered on the next delivery day (11월 30일 요청). Only handed over: one more day.
-    return adjustPastEstimate(addCountedDaysIso(reference, pickedUp ? 1 : 2, deliveryDay), now).date;
-  }
-
-  // Customs waiting or cleared: parcels reach the customer 1–2 delivery days after clearance; the estimate takes the
-  // later day (11월 28일 요청: the arrival date had sat three days after the clearance estimate).
-  return adjustPastEstimate(addCountedDaysIso(reference, 2, deliveryDay), now).date;
+  const reference = latestDelivery || customsEstimate || getLastDatetime(customsEvents);
+  if (!reference) return {};
+  if (currentStatusCode === 7) return { date: latestDelivery || reference };
+  const days = currentStatusCode === 5 && !pickedUp ? 2 : 1;
+  const date = adjustPastEstimate(addCountedDaysIso(reference, days, deliveryDay), now).date;
+  const later = adjustPastEstimate(addCountedDaysIso(reference, days + 1, deliveryDay), now).date;
+  return { date, ...(later === undefined || later === date ? {} : { latest: later }) };
 };
 
 const estimateCustomsClearanceDate = (
@@ -303,10 +298,10 @@ export const normalizeTrackingData = (params: {
   // Once a shipment goes quiet, a recalculated "today" estimate misleads; keep only real dates.
   const customsEstimate: ClearanceWindow =
     estimateStale && rawCustomsEstimate.adjusted ? { adjusted: false } : rawCustomsEstimate;
-  const estimatedDeliveryDate =
+  const deliveryWindow: DeliveryWindow =
     isPendingDomestic || estimateStale
-      ? undefined
-      : estimateDeliveryDate(
+      ? {}
+      : estimateDeliveryWindow(
           deliveryEvents,
           customsEvents,
           currentStatusCode,
@@ -326,7 +321,8 @@ export const normalizeTrackingData = (params: {
     estimatedCustomsClearanceDate,
     ...(customsEstimate.latest === undefined ? {} : { estimatedCustomsClearanceLatest: customsEstimate.latest }),
     ...(productName === undefined ? {} : { productName }),
-    estimatedDeliveryDate,
+    estimatedDeliveryDate: deliveryWindow.date,
+    ...(deliveryWindow.latest === undefined ? {} : { estimatedDeliveryLatest: deliveryWindow.latest }),
     estimateStale: estimateStale || undefined,
     customs: {
       events: customsEvents,

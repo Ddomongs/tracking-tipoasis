@@ -6,7 +6,7 @@ import { isoToKey } from "@/lib/tracking/derive/worry";
 import { fillSlots } from "@/lib/tracking/template";
 import { addCalendarDays, calendarDaysBetween, formatKstDate, holidayPeriodBetween, isBusinessDay, kstDateKey, weekdayLabel } from "@/lib/tracking/time";
 import type { KstDateKey } from "@/lib/tracking/time";
-import type { CustomsEstimateView, EtaDate, EtaView } from "@/lib/tracking/types";
+import type { CustomsEstimateView, EtaDate, EtaOdds, EtaView } from "@/lib/tracking/types";
 import type { TrackResponseData } from "@/lib/types";
 
 const CUSTOMS_ESTIMATE_KEYS: ReadonlySet<DataGuideKey> = new Set<DataGuideKey>(["customsArrived", "customsWaiting"]);
@@ -45,6 +45,21 @@ function captionFor(input: EtaInput): string | null {
   return null;
 }
 
+const ODDS_STAGE: Partial<Record<DataGuideKey, keyof SiteConfig["durations"]["arrivalOdds"]>> = {
+  customsArrived: "customs", customsWaiting: "customs", customsCleared: "cleared", handedToCarrier: "cleared",
+  pickedUp: "pickedUp", inTransit: "inTransit"
+};
+
+/** The stage's share for the shown day, plus the server's next delivery day with its share (when it is later). */
+function oddsFor(input: EtaInput, shownKey: KstDateKey): { readonly odds?: EtaOdds } {
+  const stage = ODDS_STAGE[input.key];
+  if (stage === undefined) return {};
+  const [percent, nextPercent] = input.config.durations.arrivalOdds[stage];
+  const nextKey = isoToKey(input.data.estimatedDeliveryLatest);
+  const next = nextKey === null || nextKey <= shownKey || nextPercent === 0 ? null : { date: etaDate(nextKey), percent: nextPercent };
+  return { odds: { percent, next } };
+}
+
 function estimateEta(input: EtaInput): EtaView {
   const { data, overdue, now, events, config } = input;
   const copy = config.resultCopy;
@@ -55,15 +70,16 @@ function estimateEta(input: EtaInput): EtaView {
   const shownKey = estimateKey < today ? today : estimateKey;
   const date = etaDate(shownKey);
   const caption = captionFor(input);
+  const odds = oddsFor(input, shownKey);
   const last = latestEvent(events);
   const dday = calendarDaysBetween(today, shownKey);
   const holiday = holidayPeriodBetween(last === null ? today : kstDateKey(last.at), shownKey, config.calendar);
   if (holiday !== null) {
     // The server's estimate already skips the days off (10월 4일 요청), so the D-day stays next to the holiday badge.
-    return { kind: "holidayAffected", label: copy.etaLabel, date, dday, badge: holiday.badge, holidayName: holiday.name, caption };
+    return { kind: "holidayAffected", label: copy.etaLabel, date, dday, badge: holiday.badge, holidayName: holiday.name, caption, ...odds };
   }
-  if (dday === 0) return { kind: "today", label: copy.etaTodayLabel, date, caption };
-  return { kind: "date", label: dday === 1 ? copy.etaTomorrowLabel : copy.etaLabel, date, dday, caption };
+  if (dday === 0) return { kind: "today", label: copy.etaTodayLabel, date, caption, ...odds };
+  return { kind: "date", label: dday === 1 ? copy.etaTomorrowLabel : copy.etaLabel, date, dday, caption, ...odds };
 }
 
 export function etaFor(input: EtaInput): EtaView {

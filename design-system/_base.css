@@ -321,6 +321,28 @@
   line-height: 20px;
   font-weight: 700;
 }
+/* 12월 9일 요청: '확률 70%' as a filled chip right after the label ('내일 도착 예정 [확률 70%]'), the next day in small print. */
+[data-slot="eta"] [data-eta-label] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-slot="eta"] [data-eta-odds] {
+  padding: 0 8px;
+  background-color: var(--field-fg, var(--tt-ink));
+  color: var(--field-bg, var(--tt-surface));
+  font-size: var(--tt-text-sm);
+  line-height: 18px; /* the label row's height, so the chip adds none (status field budget 300 px) */
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-slot="eta"] [data-eta-next] {
+  margin: 0;
+  font-size: var(--tt-text-sm);
+  line-height: 20px;
+  font-weight: 500;
+}
 [data-slot="eta"] [data-eta-caption] {
   margin: 0;
   font-size: var(--tt-text-sm);

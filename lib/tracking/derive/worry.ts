@@ -57,7 +57,8 @@ export function worryDateKey(data: TrackResponseData, key: GuideKey, config: Sit
       return base === null ? null : businessDaysAfter(base, worry.afterClearanceBusinessDays, config.calendar, "customs");
     }
     case "inTransit": {
-      const base = earlier(isoToKey(data.estimatedDeliveryDate), plusDays(lastDelivery, stages.domestic.max));
+      // The next-likely day when known (12월 9일 요청): worry only once that one has passed too.
+      const base = earlier(isoToKey(data.estimatedDeliveryLatest ?? data.estimatedDeliveryDate), plusDays(lastDelivery, stages.domestic.max));
       return base === null ? null : businessDaysAfter(base, worry.afterEstimateBusinessDays, config.calendar, "delivery");
     }
     default:

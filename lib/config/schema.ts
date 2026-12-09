@@ -97,6 +97,11 @@ const DayRangeSchema = z.object({ min: NonNegativeIntSchema, max: NonNegativeInt
   .strict()
   .refine((range) => range.min <= range.max, { message: "최솟값이 최댓값보다 큽니다" });
 
+/** [likely, next] in percent: whole numbers, likely ≥ next, together at most 100. */
+const OddsSchema = z
+  .tuple([z.number().int().min(1).max(100), z.number().int().min(0).max(99)])
+  .refine(([likely, next]) => likely >= next && likely + next <= 100, "확률은 [유력, 다음] 순서로, 합이 100 이하여야 해요");
+
 const DurationsSchema = z.object({
   stages: z.object({
     visibleAfterDeparture: DayRangeSchema, customs: DayRangeSchema, handoffBusinessDays: DayRangeSchema, domestic: DayRangeSchema
@@ -109,6 +114,9 @@ const DurationsSchema = z.object({
     pendingDays: PositiveIntSchema,
     undeliveredHours: PositiveIntSchema
   }).strict(),
+  arrivalOdds: z.object(Object.fromEntries(["customs", "cleared", "pickedUp", "inTransit"].map((key) => [key, OddsSchema])) as Record<
+    "customs" | "cleared" | "pickedUp" | "inTransit", typeof OddsSchema
+  >).strict(),
   staleDays: z.number().int(),
   pendingRecheck: TextSchema
 }).strict();

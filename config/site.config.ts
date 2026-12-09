@@ -117,6 +117,14 @@ export const durations = {
     { station: "domestic", text: "택배사 인계 0~1영업일, 국내 배송 보통 1~2일" },
     { station: "arrived", text: "배송이 끝나면 택배사 문자로 알려 드려요" }
   ],
+  // 도착 예상 옆 '확률 70%'와 아래 작은 글씨 '다음 날 20%' (12월 9일 요청). [가장 유력한 날, 그다음 날], 합은 100 이하.
+  // ponytail: 경험치로 정한 값이에요. 실제 도착 기록이 쌓이면 단계별 비율로 바꿔 주세요.
+  arrivalOdds: {
+    customs: [50, 30],   // 통관 대기: 통관일이 아직 정해지지 않아 낮게
+    cleared: [70, 20],   // 통관 완료·택배사 인계: 보통 다음 배송일
+    pickedUp: [80, 15],  // 집하 완료
+    inTransit: [85, 10]  // 배송 중
+  },
   worry: {
     afterEstimateBusinessDays: 1,  // 통관 대기·배송 중: 예상일 + 1영업일까지 그대로면 문의 안내
     afterClearanceBusinessDays: 2, // 통관 완료·인계: 마지막 진행일 + 2영업일

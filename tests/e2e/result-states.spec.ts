@@ -296,7 +296,7 @@ test.describe("settled states", () => {
     await expect(page.locator("[data-result-view] details[data-history] summary")).toHaveText(view.history.summaryText);
   });
 
-  test("customs cleared: the customs station stays current with '인계 대기' and the cleared date as the caption", async ({ page }) => {
+  test("customs cleared: the customs station stays current with '인계 대기', the odds chip and the next-likely day", async ({ page }) => {
     const data = trackData("customsCleared");
     const view = viewFor(success(data));
     await openDeepLink(page, data);
@@ -304,8 +304,11 @@ test.describe("settled states", () => {
     await expect(card).toHaveAttribute("data-guide-key", "customsCleared");
     await expect(card.locator('[data-station="customs"]')).toHaveAttribute("aria-current", "step");
     await expect(card.locator('[data-station="customs"] [data-spine-part="sub"]')).toHaveText("인계 대기");
-    const caption = "caption" in view.eta ? view.eta.caption : null;
-    if (caption !== null) await expect(card.locator("[data-eta-caption]")).toHaveText(caption);
+    // 12월 9일 요청: '확률 70%' beside the label; the next-likely day takes the caption's line.
+    const odds = "odds" in view.eta ? view.eta.odds : undefined;
+    await expect(card.locator("[data-eta-odds]")).toHaveText(`확률 ${odds?.percent ?? 0}%`);
+    if (odds?.next) await expect(card.locator("[data-eta-next]")).toHaveText(`늦으면 ${odds.next.date.label} · 확률 ${odds.next.percent}%`);
+    await expect(card.locator("[data-eta-caption]")).toHaveCount(odds?.next ? 0 : 1);
     await expect(page.locator('[data-cta-state="customsCleared"]')).toBeVisible();
   });
 

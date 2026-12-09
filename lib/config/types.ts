@@ -66,6 +66,13 @@ export interface DurationsConfig {
     readonly pendingDays: number;                // 10
     readonly undeliveredHours: number;           // 24
   };
+  /** 12월 9일 요청: the share shown beside the likely arrival day and the next day, per stage ([likely, next]). */
+  readonly arrivalOdds: {
+    readonly customs: readonly [number, number];   // 통관 대기
+    readonly cleared: readonly [number, number];   // 통관 완료·택배사 인계
+    readonly pickedUp: readonly [number, number];  // 집하 완료
+    readonly inTransit: readonly [number, number]; // 배송 중
+  };
   readonly staleDays: number;        // must equal 14
   readonly pendingRecheck: string;   // approval 4
 }

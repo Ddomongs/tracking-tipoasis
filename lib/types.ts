@@ -82,6 +82,8 @@ export interface TrackResponseData {
   /** The UNI-PASS item name (품명), when customs knows it (10월 2일 요청). Never stored. */
   productName?: string;
   estimatedDeliveryDate?: string;
+  /** The next most likely arrival day, one delivery day after estimatedDeliveryDate. */
+  estimatedDeliveryLatest?: string;
   /** True when the shipment has had no new event for weeks, so estimates are withheld. */
   estimateStale?: boolean;
   customs: CustomsResult;

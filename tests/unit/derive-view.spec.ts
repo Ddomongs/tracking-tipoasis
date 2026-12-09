@@ -228,9 +228,11 @@ test.describe("result view models", () => {
     expect(view.spine).toEqual({ current: "customs", issue: null, handoffPending: false, positionLabel: "2/4" });
     expect(view.eta).toEqual({
       kind: "holidayAffected", label: "도착 예상",
-      date: { key: "2026-09-30", label: "9월 30일 (수)", month: 9, day: 30, weekday: "수" },
-      dday: 4,
-      badge: "추석 연휴 영향 · 1~2일 늦어질 수 있어요", holidayName: "추석 연휴", caption: "통관 완료 예상 9월 28일 (월)"
+      date: { key: "2026-09-29", label: "9월 29일 (화)", month: 9, day: 29, weekday: "화" },
+      dday: 3,
+      badge: "추석 연휴 영향 · 1~2일 늦어질 수 있어요", holidayName: "추석 연휴", caption: "통관 완료 예상 9월 28일 (월)",
+      // 12월 9일 요청: customs waiting is the least certain stage, so 50% for the day and 30% for the next.
+      odds: { percent: 50, next: { date: { key: "2026-09-30", label: "9월 30일 (수)", month: 9, day: 30, weekday: "수" }, percent: 30 } }
     });
     expect(view.nextAction).toEqual({
       heading: "지금 할 일",
@@ -258,7 +260,7 @@ test.describe("result view models", () => {
     expect(view.inquiryCopy).toBeNull();
     expect(view.returnLink).toBe(buildReturnLink(FAKE.hbl, "AUTO"));
     expect(view.documentTitle).toBe("통관 대기 중 · 배송 조회");
-    expect(view.liveMessage).toBe("통관 순서를 기다리고 있어요 · 도착 예상 9월 30일 (수)");
+    expect(view.liveMessage).toBe("통관 순서를 기다리고 있어요 · 도착 예상 9월 29일 (화)");
   });
 
   test("customs waiting turns overdue at KST midnight after the worry date", () => {
@@ -270,7 +272,7 @@ test.describe("result view models", () => {
     expect(view.chip).toBe("확인 필요 · 2/4");
     expect(view.title).toBe("9월 28일(월)이 지났는데 아직 통관이 끝나지 않았어요");
     expect(view.eta).toEqual({
-      kind: "overdue", label: "예상했던 날짜", date: { key: "2026-09-30", label: "9월 30일 (수)", month: 9, day: 30, weekday: "수" }
+      kind: "overdue", label: "예상했던 날짜", date: { key: "2026-09-29", label: "9월 29일 (화)", month: 9, day: 29, weekday: "화" }
     });
     expect(view.nextAction.primary).toEqual(COPY_AND_TALK);
     expect(view.nextAction.secondary).toEqual([]);
@@ -297,7 +299,7 @@ test.describe("result view models", () => {
     expect(view.chip).toBe("통관 완료 · 2/4");
     expect(view.title).toBe("통관이 끝났어요");
     expect(view.spine).toEqual({ current: "customs", issue: null, handoffPending: true, positionLabel: "2/4" });
-    expect(view.eta).toMatchObject({ kind: "holidayAffected", date: { key: "2026-09-29" }, caption: "통관 완료 9월 23일 (수)" });
+    expect(view.eta).toMatchObject({ kind: "holidayAffected", date: { key: "2026-09-28" }, caption: "통관 완료 9월 23일 (수)", odds: { percent: 70, next: { percent: 20 } } });
     expect(view.nextAction.worry?.text).toBe("9월 29일(화)까지 소식이 없으면 알려 주세요");
     expect(view.nextAction.primary).toBeNull();
     expect(view.lastEvent?.text).toBe("9월 23일 (수) 10:05 · 통관 완료");
@@ -315,7 +317,8 @@ test.describe("result view models", () => {
     expect(view.title).toBe("국내 배송 중");
     expect(view.carrier).toEqual({ code: "CJ", name: "CJ대한통운", barLabel: "CJ대한통운", officialUrl: CJ_URL });
     expect(view.eta).toEqual({
-      kind: "today", label: "오늘 예상", date: { key: "2026-10-14", label: "10월 14일 (수)", month: 10, day: 14, weekday: "수" }, caption: null
+      kind: "today", label: "오늘 예상", date: { key: "2026-10-14", label: "10월 14일 (수)", month: 10, day: 14, weekday: "수" }, caption: null,
+      odds: { percent: 85, next: null }
     });
     expect(view.nextAction.heading).toBe("배송이 진행 중이에요");
     expect(view.nextAction.primary).toEqual({
